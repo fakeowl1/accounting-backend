@@ -1,5 +1,9 @@
+DOCKER_USERNAME ?= fakeowl1
+APPLICATION_NAME ?= accounting-backend
+GIT_HASH ?= $(shell git log --format="%h" -n 1)
+
 test:
 	go test ./... -v -coverprofile=coverage.out
 
 build:
-	go build -v -o app cmd/app/main.go
+	docker buildx build -t ${DOCKER_USERNAME}/${APPLICATION_NAME}:${GIT_HASH} .
