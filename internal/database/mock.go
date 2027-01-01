@@ -47,13 +47,20 @@ func (gdm *GormDatabaseMock) FindUserByToken(ctx context.Context, token *model.T
 
 func (gdm *GormDatabaseMock) FindUserAccountByName(ctx context.Context, name string) (*model.Account, error) {
 	args := gdm.Called(ctx, name)
-	if args.Get(0) == nil {
-		return nil, args.Error(1)
-	}
+
 	return args.Get(0).(*model.Account), args.Error(1)
 }
 
 func (gdm *GormDatabaseMock) UpdateAccountBalance(ctx context.Context, accountId uint, amount float32) error {
 	args := gdm.Called(ctx, accountId, amount)
 	return args.Error(0)
+}
+
+func (gdm *GormDatabaseMock) FindUserTransactions(
+	ctx context.Context,
+	userId uint, offset int, limit int,
+) ([]model.Transaction, error) {
+	args := gdm.Called(ctx, userId, offset, limit)
+
+	return args.Get(0).([]model.Transaction), args.Error(1)
 }

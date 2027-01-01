@@ -24,8 +24,18 @@ func NewUserAPI(userSrv *service.UserService, tokenSrv *service.TokenService, ac
 	}
 }
 
-// Create user and return token
-// /users/signUp
+// RegisterUser godoc
+// @Summary Register a user
+// @Description Create a user and their default account, then return an authentication token
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param request body model.CreateUser true "User registration details"
+// @Success 200 {object} model.Token
+// @Failure 409 {object} model.ApiError
+// @Failure 422 {object} model.ApiError
+// @Failure 500 {object} map[string]any
+// @Router /user/signUp [post]
 func (ua *UserAPI) RegisterUser(c *gin.Context) {
 	var data model.CreateUser
 
@@ -63,8 +73,18 @@ func (ua *UserAPI) RegisterUser(c *gin.Context) {
 	c.JSON(http.StatusOK, token)
 }
 
-// //users/login
-// Login user and return token
+// AuthUser godoc
+// @Summary Authenticate a user
+// @Description Validate user credentials and return an authentication token
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param request body model.Auth true "User login credentials"
+// @Success 200 {object} model.Token
+// @Failure 401 {object} model.ApiError
+// @Failure 422 {object} model.ApiError
+// @Failure 500 {object} map[string]any
+// @Router /user/login [post]
 func (ua *UserAPI) AuthUser(c *gin.Context) {
 	var data model.Auth
 

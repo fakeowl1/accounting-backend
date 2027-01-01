@@ -21,8 +21,18 @@ func NewAccountAPI(tokenSrv *service.TokenService, accountSrv *service.AccountSe
 	}
 }
 
-// Get details about user account
-// POST /account
+// GetAccountDetails godoc
+// @Summary Get account details
+// @Description Return the authenticated user's account details
+// @Tags accounts
+// @Produce json
+// @Security ApiKeyAuth
+// @Param x-token header string true "Authentication token"
+// @Success 200 {object} model.Account
+// @Failure 401 {object} map[string]string
+// @Failure 404 {object} model.ApiError
+// @Failure 500 {object} map[string]any
+// @Router /account [get]
 func (aca *AccountAPI) GetAccountDetails(c *gin.Context) {
 	user := c.MustGet("currentUser").(*model.User)
 
