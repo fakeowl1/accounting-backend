@@ -31,6 +31,18 @@ func TestRouter_Initialization(t *testing.T) {
 	assert.NotEmpty(t, r.Routes())
 }
 
+func TestSwaggerRootRedirectsToUI(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	r := Router(&database.GormDatabase{})
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/swagger", nil)
+	r.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusMovedPermanently, w.Code)
+	assert.Equal(t, "/swagger/index.html", w.Header().Get("Location"))
+}
+
 // --- 2. MIDDLEWARE LOGIC TESTS ---
 
 func TestErrorHandler_ApiErrorMapping(t *testing.T) {
