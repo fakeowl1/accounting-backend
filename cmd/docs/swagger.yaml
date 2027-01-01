@@ -1,0 +1,390 @@
+basePath: /
+definitions:
+  model.Account:
+    properties:
+      balance:
+        type: number
+      createdAt:
+        type: string
+      currency:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      transfers:
+        items:
+          $ref: '#/definitions/model.Transfer'
+        type: array
+      userID:
+        type: integer
+    required:
+    - balance
+    - currency
+    type: object
+  model.ApiError:
+    properties:
+      category:
+        type: string
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+  model.Auth:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  model.CategoryTransaction:
+    properties:
+      amount:
+        type: number
+      category:
+        type: string
+      description:
+        type: string
+    required:
+    - amount
+    - category
+    - description
+    type: object
+  model.CreateUser:
+    properties:
+      currency:
+        type: string
+      email:
+        type: string
+      firstName:
+        type: string
+      lastName:
+        type: string
+      password:
+        type: string
+    required:
+    - currency
+    - email
+    - firstName
+    - lastName
+    - password
+    type: object
+  model.IncomeTransaction:
+    properties:
+      amount:
+        type: number
+    required:
+    - amount
+    type: object
+  model.Token:
+    properties:
+      expire:
+        type: string
+      token:
+        type: string
+    required:
+    - token
+    type: object
+  model.Transaction:
+    properties:
+      category:
+        type: string
+      createdAt:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      transfers:
+        items:
+          $ref: '#/definitions/model.Transfer'
+        type: array
+      userID:
+        type: integer
+    type: object
+  model.Transfer:
+    properties:
+      accountID:
+        type: integer
+      amount:
+        type: number
+      transactionID:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: REST API for user accounts and transactions
+  title: Accounting Backend API
+  version: "1.0"
+paths:
+  /account:
+    get:
+      description: Return the authenticated user's account details
+      parameters:
+      - description: Authentication token
+        in: header
+        name: x-token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Account'
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get account details
+      tags:
+      - accounts
+  /transaction/income:
+    post:
+      consumes:
+      - application/json
+      description: Add an income transaction to the authenticated user's account
+      parameters:
+      - description: Authentication token
+        in: header
+        name: x-token
+        required: true
+        type: string
+      - description: Income details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.IncomeTransaction'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Transaction'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Add income
+      tags:
+      - transactions
+  /transaction/list:
+    get:
+      description: Return the authenticated user's transactions with pagination
+      parameters:
+      - description: Authentication token
+        in: header
+        name: x-token
+        required: true
+        type: string
+      - default: 0
+        description: Pagination offset
+        in: query
+        name: offset
+        type: integer
+      - default: 10
+        description: Maximum number of transactions
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Transaction'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get transaction history
+      tags:
+      - transactions
+  /transaction/pay:
+    post:
+      consumes:
+      - application/json
+      description: Create a transaction for an expense in a specific category
+      parameters:
+      - description: Authentication token
+        in: header
+        name: x-token
+        required: true
+        type: string
+      - description: Expense details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.CategoryTransaction'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Transaction'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Record a category expense
+      tags:
+      - transactions
+  /user/login:
+    post:
+      consumes:
+      - application/json
+      description: Validate user credentials and return an authentication token
+      parameters:
+      - description: User login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.Auth'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Token'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Authenticate a user
+      tags:
+      - users
+  /user/signUp:
+    post:
+      consumes:
+      - application/json
+      description: Create a user and their default account, then return an authentication
+        token
+      parameters:
+      - description: User registration details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/model.CreateUser'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Token'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/model.ApiError'
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Register a user
+      tags:
+      - users
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: x-token
+    type: apiKey
+swagger: "2.0"

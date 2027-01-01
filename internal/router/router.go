@@ -1,6 +1,7 @@
 package routers
 
 import (
+	"accounting-backend/cmd/docs"
 	"accounting-backend/internal/api"
 	"accounting-backend/internal/database"
 	"accounting-backend/internal/model"
@@ -12,6 +13,9 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/swaggo/files"
+	"github.com/swaggo/gin-swagger"
 )
 
 func ErrorHandler() gin.HandlerFunc {
@@ -73,6 +77,8 @@ func Router(db *database.GormDatabase) *gin.Engine {
 	r.Use(ErrorHandler())
 	r.Use(gin.LoggerWithFormatter(RequestLogger))
 
+	docs.SwaggerInfo.BasePath = "/"
+
 	tokenService := service.NewTokenService(db)
 	userService := service.NewUserService(db)
 	accountService := service.NewAccountService(db)
@@ -98,10 +104,15 @@ func Router(db *database.GormDatabase) *gin.Engine {
 	{
 		transactionRoute.POST("/income", transactionAPI.UserIncome)
 		transactionRoute.POST("/pay", transactionAPI.PayForCategory)
+
+		// api/v1/transaction/list?limit=10&offset=20
+		transactionRoute.GET("/list", transactionAPI.GetUserTransactions)
 	}
 
-	// api/v1/user/transactions?limit=10&offset=20
-	// v1Group.GET("/user/transactions")
+	r.GET("/swagger", func(c *gin.Context) {
+		c.Redirect(http.StatusMovedPermanently, "/swagger/index.html")
+	})
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	return r
 }

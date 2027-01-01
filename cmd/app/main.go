@@ -14,6 +14,13 @@ import (
 	"github.com/alexsasharegan/dotenv"
 )
 
+// @title Accounting Backend API
+// @version 1.0
+// @description REST API for user accounts and transactions
+// @BasePath /
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name x-token
 func main() {
 	err := dotenv.Load()
 	if err != nil {
