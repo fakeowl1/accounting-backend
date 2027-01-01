@@ -27,7 +27,6 @@ type CategoryTransaction struct {
 }
 
 type TransactionHistory struct {
-	Token  string `header:"x-token" binding:"required"`
-	Offset int    `form:"offset,default=0"`
-	Limit  int    `form:"limit,default=10"`
+	Offset int `form:"offset,default=0"`
+	Limit  int `form:"limit,default=10"`
 }

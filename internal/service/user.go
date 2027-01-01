@@ -8,8 +8,6 @@ import (
 
 type UserRepo interface {
 	AddUser(ctx context.Context, user *model.User) error
-	AddAccount(ctx context.Context, account *model.Account) error
-	AddToken(ctx context.Context, token *model.Token) error
 	UserExists(ctx context.Context, email string) (bool, error)
 	FindUserByEmail(ctx context.Context, email string) (*model.User, error)
 	FindUserByToken(ctx context.Context, token *model.Token) (*model.User, error)
@@ -63,7 +61,7 @@ func (s *UserService) AuthUser(ctx context.Context, email string, password strin
 	}
 
 	check := utils.CheckPassword(user.PasswordHash, password)
-	if check != true {
+	if !check {
 		return nil, model.ErrInvalidCredentials
 	}
 
