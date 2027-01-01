@@ -39,7 +39,10 @@ func New(host, user, port, password, dbName, timezone string) (*GormDatabase, er
 		return nil, err
 	}
 
-	db.AutoMigrate(&model.User{}, &model.Account{}, &model.Token{}, &model.Transaction{}, &model.Transfer{})
+	err = db.AutoMigrate(&model.User{}, &model.Account{}, &model.Token{}, &model.Transaction{}, &model.Transfer{})
+	if err != nil {
+		log.Fatalf("auto migrate: %v", err)
+	}
 
 	return &GormDatabase{db: db}, nil
 }
@@ -49,5 +52,8 @@ func (d *GormDatabase) Close() {
 	if err != nil {
 		return
 	}
-	sqlDB.Close()
+
+	if err := sqlDB.Close(); err != nil {
+		log.Printf("close db: %v", err)
+	}
 }

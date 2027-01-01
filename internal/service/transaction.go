@@ -12,6 +12,7 @@ type TransactionRepo interface {
 	UpdateAccountBalance(ctx context.Context, accountId uint, amount float32) error
 	FindUserAccountByName(ctx context.Context, name string) (*model.Account, error)
 	AddAccount(ctx context.Context, account *model.Account) error
+	FindUserTransactions(ctx context.Context, userID uint, offset int, limit int) ([]model.Transaction, error)
 }
 
 type TransactionService struct {
@@ -45,6 +46,7 @@ func (ts *TransactionService) CreateTransaction(
 	transfers []model.Transfer,
 ) (*model.Transaction, error) {
 	transaction := model.Transaction{
+		UserID:      userID,
 		Currency:    currency,
 		Category:    category,
 		Description: description,
@@ -177,4 +179,16 @@ func (ts *TransactionService) CategoryTransaction(
 	}
 
 	return transaction, nil
+}
+
+func (ts *TransactionService) GetUserTransactions(
+	ctx context.Context,
+	userID uint, offset int, limit int,
+) ([]model.Transaction, error) {
+	transactions, err := ts.repo.FindUserTransactions(ctx, userID, offset, limit)
+	if err != nil {
+		return nil, err
+	}
+
+	return transactions, nil
 }
